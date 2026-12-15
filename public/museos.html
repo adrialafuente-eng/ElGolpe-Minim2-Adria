@@ -2,16 +2,25 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="css/estilo.css">
     <title>El Golpe - Museos</title>
     <script src="js/api.js" defer></script>
     <script src="js/museos.js" defer></script>
 </head>
 <body>
+<header class="cabecera">
+    <a class="logo" href="index.html">EL GOLPE</a>
+    <nav>
+        <a href="museos.html">Museos</a>
+        <a href="tienda.html">Tienda</a>
+        <a href="login.html">Iniciar sesión</a>
+    </nav>
+</header>
+<main>
 <h1>Museos</h1>
-<p><a href="index.html">Inicio</a> · <a href="tienda.html">Tienda</a></p>
 
 <h2>Elige un museo</h2>
-<table border="1" cellpadding="5">
+<table>
     <thead>
     <tr><th>Museo</th><th>Dificultad</th><th>Obra</th><th>Recompensa</th><th></th></tr>
     </thead>
@@ -28,7 +37,7 @@
         <b style="color:red">G</b> guardia ·
         <b style="color:purple">C</b> cámara
     </p>
-    <table border="1" cellpadding="5">
+    <table>
         <thead>
         <tr><th>Vigilante</th><th>Posición (x, y)</th><th>Mira hacia</th><th>Ruta</th></tr>
         </thead>
@@ -37,5 +46,6 @@
 </div>
 
 <p id="mensaje"></p>
+</main>
 </body>
 </html>

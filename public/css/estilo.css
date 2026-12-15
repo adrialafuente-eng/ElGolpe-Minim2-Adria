@@ -1,0 +1,245 @@
+/* Estilo común de la web de El Golpe (issue #40).
+   Mismos colores que la presentación: fondo oscuro y dorado. */
+
+:root {
+    --fondo: #141720;
+    --tarjeta: #1f2330;
+    --borde: #33384a;
+    --texto: #e8e6df;
+    --suave: #9aa0b0;
+    --dorado: #c9a227;
+    --verde: #4caf6e;
+    --rojo: #e05a4f;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: "Segoe UI", Arial, sans-serif;
+    line-height: 1.5;
+}
+
+main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+}
+
+h1, h2, .logo {
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+h1 {
+    color: var(--dorado);
+    margin-top: 0;
+}
+
+a {
+    color: var(--dorado);
+}
+
+/* ---------- Cabecera con el menú ---------- */
+.cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 24px;
+    background: var(--tarjeta);
+    border-bottom: 2px solid var(--dorado);
+}
+
+.logo {
+    color: var(--dorado);
+    font-size: 1.5em;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-decoration: none;
+}
+
+.cabecera nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+}
+
+.cabecera nav a {
+    color: var(--texto);
+    text-decoration: none;
+}
+
+.cabecera nav a:hover {
+    color: var(--dorado);
+}
+
+/* ---------- Formularios y botones ---------- */
+input {
+    padding: 8px 10px;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    background: var(--fondo);
+    color: var(--texto);
+    font-size: 1em;
+}
+
+input:focus {
+    outline: 2px solid var(--dorado);
+}
+
+input[type="number"] {
+    width: 70px;
+}
+
+button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    background: var(--dorado);
+    color: var(--fondo);
+    font-weight: bold;
+    font-size: 1em;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(1.1);
+}
+
+button.secundario {
+    background: transparent;
+    color: var(--texto);
+    border: 1px solid var(--borde);
+}
+
+/* Login y registro: el formulario en una caja centrada */
+.caja {
+    max-width: 420px;
+    margin: 40px auto;
+    padding: 24px;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+}
+
+.caja label {
+    display: block;
+    margin-bottom: 14px;
+}
+
+.caja input {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+}
+
+.caja button {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.ayuda {
+    color: var(--suave);
+    font-size: 0.85em;
+}
+
+/* ---------- Tablas (inventario, museos) ---------- */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--tarjeta);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--borde);
+}
+
+th {
+    color: var(--dorado);
+}
+
+/* ---------- Tienda: un objeto en cada tarjeta ---------- */
+.tarjetas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+}
+
+.tarjeta h3 {
+    margin: 4px 0 0;
+}
+
+.tarjeta .precio {
+    color: var(--dorado);
+    font-weight: bold;
+}
+
+.tarjeta .comprar {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.icono {
+    width: 72px;
+    height: 72px;
+}
+
+.icono-pequeno {
+    width: 36px;
+    height: 36px;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+/* Datos del usuario (nombre y monedas) */
+.usuario {
+    color: var(--suave);
+}
+
+.usuario b {
+    color: var(--texto);
+}
+
+/* ---------- Mensajes: verde si ha ido bien, rojo si hay error ---------- */
+#mensaje {
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin: 16px 0;
+}
+
+#mensaje:empty {
+    display: none;
+}
+
+#mensaje.ok {
+    background: rgba(76, 175, 110, 0.15);
+    border: 1px solid var(--verde);
+    color: var(--verde);
+}
+
+#mensaje.error {
+    background: rgba(224, 90, 79, 0.15);
+    border: 1px solid var(--rojo);
+    color: var(--rojo);
+}

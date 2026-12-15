@@ -11,7 +11,7 @@ async function registrar(datos) {
 
     if (res.status === 201) {
         const usuario = await res.json();
-        mostrarMensaje("Cuenta creada. Empiezas con " + usuario.monedas + " monedas. Ahora inicia sesión.");
+        mostrarMensaje("Cuenta creada. Empiezas con " + usuario.monedas + " monedas. Ahora inicia sesión.", "ok");
     } else if (res.status === 409) {
         mostrarMensaje("Ya existe un usuario con ese nombre.");
     } else if (res.status === 400) {

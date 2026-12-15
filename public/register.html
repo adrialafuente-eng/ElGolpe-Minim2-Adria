@@ -2,23 +2,29 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="css/estilo.css">
     <title>El Golpe - Registro</title>
     <script src="js/api.js" defer></script>
     <script src="js/validacion.js" defer></script>
     <script src="js/registro.js" defer></script>
 </head>
 <body>
-<h1>Registro</h1>
-
-<form id="formRegistro" novalidate>
-    <p>Nombre: <input type="text" id="nombre" maxlength="20"> (3-20 letras, números o _)</p>
-    <p>Email: <input type="email" id="email" maxlength="100"></p>
-    <p>Contraseña: <input type="password" id="password" maxlength="50"> (mínimo 4 caracteres)</p>
-    <p>Repite la contraseña: <input type="password" id="password2" maxlength="50"></p>
-    <button type="submit">Crear cuenta</button>
-</form>
-
-<p id="mensaje"></p>
-<p><a href="login.html">¿Ya tienes cuenta? Inicia sesión</a></p>
+<header class="cabecera">
+    <a class="logo" href="index.html">EL GOLPE</a>
+</header>
+<main>
+    <form id="formRegistro" class="caja" novalidate>
+        <h1>Crear cuenta</h1>
+        <label>Nombre <input type="text" id="nombre" maxlength="20">
+            <span class="ayuda">3-20 letras, números o _</span></label>
+        <label>Email <input type="email" id="email" maxlength="100"></label>
+        <label>Contraseña <input type="password" id="password" maxlength="50">
+            <span class="ayuda">Mínimo 4 caracteres</span></label>
+        <label>Repite la contraseña <input type="password" id="password2" maxlength="50"></label>
+        <button type="submit">Crear cuenta</button>
+        <p id="mensaje"></p>
+        <p><a href="login.html">¿Ya tienes cuenta? Inicia sesión</a></p>
+    </form>
+</main>
 </body>
 </html>

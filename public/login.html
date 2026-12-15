@@ -2,21 +2,25 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="css/estilo.css">
     <title>El Golpe - Login</title>
     <script src="js/api.js" defer></script>
     <script src="js/validacion.js" defer></script>
     <script src="js/login.js" defer></script>
 </head>
 <body>
-<h1>Iniciar sesión</h1>
-
-<form id="formLogin" novalidate>
-    <p>Nombre: <input type="text" id="nombre"></p>
-    <p>Contraseña: <input type="password" id="password"></p>
-    <button type="submit">Entrar</button>
-</form>
-
-<p id="mensaje"></p>
-<p><a href="register.html">¿No tienes cuenta? Regístrate</a></p>
+<header class="cabecera">
+    <a class="logo" href="index.html">EL GOLPE</a>
+</header>
+<main>
+    <form id="formLogin" class="caja" novalidate>
+        <h1>Iniciar sesión</h1>
+        <label>Nombre <input type="text" id="nombre"></label>
+        <label>Contraseña <input type="password" id="password"></label>
+        <button type="submit">Entrar</button>
+        <p id="mensaje"></p>
+        <p><a href="register.html">¿No tienes cuenta? Regístrate</a></p>
+    </form>
+</main>
 </body>
 </html>
