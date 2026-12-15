@@ -39,6 +39,14 @@ function redirigirSiHaySesion() {
     }
 }
 
-function mostrarMensaje(texto) {
-    document.getElementById("mensaje").textContent = texto;
+// tipo: "ok" (verde) para lo que ha ido bien; si no se indica, es un error (rojo).
+function mostrarMensaje(texto, tipo) {
+    const mensaje = document.getElementById("mensaje");
+    mensaje.textContent = texto;
+    mensaje.className = tipo === "ok" ? "ok" : "error";
+}
+
+// Icono de cada objeto de la tienda: public/img/objetos/<id>.png (issue #40).
+function urlIcono(objetoId) {
+    return "img/objetos/" + objetoId + ".png";
 }

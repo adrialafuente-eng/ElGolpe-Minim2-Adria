@@ -11,9 +11,9 @@ function mostrarUsuario() {
 function crearFila(e) {
     const fila = document.createElement("tr");
     fila.innerHTML =
-        "<td>" + e.nombre + "</td>" +
+        "<td><img class='icono-pequeno' src='" + urlIcono(e.objetoId) + "' alt=''>" + e.nombre + "</td>" +
         "<td>" + e.cantidad + "</td>" +
-        "<td><input type='number' min='1' max='" + e.cantidad + "' step='1' value='1' id='dev" + e.objetoId + "' style='width:50px'></td>" +
+        "<td><input type='number' min='1' max='" + e.cantidad + "' step='1' value='1' id='dev" + e.objetoId + "'></td>" +
         "<td><button>Devolver</button></td>";
     fila.querySelector("button").addEventListener("click", function () {
         devolver(e.objetoId, e.cantidad);
@@ -71,7 +71,7 @@ async function devolver(objetoId, tiene) {
             usuario.monedas = devolucion.monedasRestantes;
             guardarUsuario(usuario);
             mostrarUsuario();
-            mostrarMensaje("Devolución hecha. Recuperas " + devolucion.monedasDevueltas + " monedas.");
+            mostrarMensaje("Devolución hecha. Recuperas " + devolucion.monedasDevueltas + " monedas.", "ok");
             cargarInventario();
         } else if (res.status === 409) {
             mostrarMensaje("No tienes tantas unidades de este objeto.");

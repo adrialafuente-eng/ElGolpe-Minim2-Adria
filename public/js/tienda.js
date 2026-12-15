@@ -7,31 +7,36 @@ function mostrarUsuario() {
     document.getElementById("monedas").textContent = usuario.monedas;
 }
 
-function crearFila(o) {
-    const fila = document.createElement("tr");
-    fila.innerHTML =
-        "<td>" + o.nombre + "</td>" +
-        "<td>" + o.descripcion + "</td>" +
-        "<td>" + o.precio + " monedas</td>" +
-        "<td><input type='number' min='1' max='99' step='1' value='1' id='cant" + o.id + "' style='width:50px'></td>" +
-        "<td><button>Comprar</button></td>";
-    fila.querySelector("button").addEventListener("click", function () {
+// Cada objeto se muestra en una tarjeta: icono, nombre, descripción, precio y botón de comprar.
+function crearTarjeta(o) {
+    const tarjeta = document.createElement("div");
+    tarjeta.className = "tarjeta";
+    tarjeta.innerHTML =
+        "<img class='icono' src='" + urlIcono(o.id) + "' alt=''>" +
+        "<h3>" + o.nombre + "</h3>" +
+        "<p>" + o.descripcion + "</p>" +
+        "<p class='precio'>" + o.precio + " monedas</p>" +
+        "<div class='comprar'>" +
+        "<input type='number' min='1' max='99' step='1' value='1' id='cant" + o.id + "'>" +
+        "<button>Comprar</button>" +
+        "</div>";
+    tarjeta.querySelector("button").addEventListener("click", function () {
         comprar(o.id);
     });
-    return fila;
+    return tarjeta;
 }
 
 async function cargarObjetos() {
-    const tabla = document.getElementById("tablaObjetos");
+    const contenedor = document.getElementById("objetos");
     try {
         const res = await fetch(API + "/tienda/objetos");
         const objetos = await res.json();
-        tabla.innerHTML = "";
+        contenedor.innerHTML = "";
         objetos.forEach(function (o) {
-            tabla.appendChild(crearFila(o));
+            contenedor.appendChild(crearTarjeta(o));
         });
     } catch (err) {
-        tabla.innerHTML = "<tr><td colspan='5'>No se puede conectar con el servidor.</td></tr>";
+        mostrarMensaje("No se puede conectar con el servidor.");
     }
 }
 
@@ -56,7 +61,7 @@ async function comprar(objetoId) {
             usuario.monedas = compra.monedasRestantes;
             guardarUsuario(usuario);
             mostrarUsuario();
-            mostrarMensaje("Compra realizada. Has gastado " + compra.precioTotal + " monedas.");
+            mostrarMensaje("Compra realizada. Has gastado " + compra.precioTotal + " monedas.", "ok");
         } else if (res.status === 402) {
             mostrarMensaje("No tienes monedas suficientes.");
         } else if (res.status === 400) {

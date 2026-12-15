@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="css/estilo.css">
     <script src="js/sesion.js"></script>
     <title>El Golpe - Tienda</title>
     <script src="js/api.js" defer></script>
@@ -9,19 +10,22 @@
     <script src="js/tienda.js" defer></script>
 </head>
 <body>
-<h1>Mercado negro</h1>
+<header class="cabecera">
+    <a class="logo" href="index.html">EL GOLPE</a>
+    <nav>
+        <a href="museos.html">Museos</a>
+        <a href="tienda.html">Tienda</a>
+        <a href="inventario.html">Inventario</a>
+        <button id="cerrarSesion" class="secundario">Cerrar sesión</button>
+    </nav>
+</header>
+<main>
+    <h1>Mercado negro</h1>
+    <p class="usuario">Usuario: <b id="nombreUsuario"></b> · Monedas: <b id="monedas"></b></p>
 
-<p>Usuario: <b id="nombreUsuario"></b> · Monedas: <b id="monedas"></b></p>
-<p><a href="inventario.html">Ver mi inventario</a> · <button id="cerrarSesion">Cerrar sesión</button></p>
+    <p id="mensaje"></p>
 
-<h2>Objetos de la tienda</h2>
-<table border="1" cellpadding="5">
-    <thead>
-    <tr><th>Objeto</th><th>Descripción</th><th>Precio</th><th>Cantidad</th><th></th></tr>
-    </thead>
-    <tbody id="tablaObjetos"></tbody>
-</table>
-
-<p id="mensaje"></p>
+    <div id="objetos" class="tarjetas"></div>
+</main>
 </body>
 </html>

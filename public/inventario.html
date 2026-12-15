@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="css/estilo.css">
     <script src="js/sesion.js"></script>
     <title>El Golpe - Inventario</title>
     <script src="js/api.js" defer></script>
@@ -9,18 +10,27 @@
     <script src="js/inventario.js" defer></script>
 </head>
 <body>
-<h1>Mi inventario</h1>
+<header class="cabecera">
+    <a class="logo" href="index.html">EL GOLPE</a>
+    <nav>
+        <a href="museos.html">Museos</a>
+        <a href="tienda.html">Tienda</a>
+        <a href="inventario.html">Inventario</a>
+        <button id="cerrarSesion" class="secundario">Cerrar sesión</button>
+    </nav>
+</header>
+<main>
+    <h1>Mi inventario</h1>
+    <p class="usuario">Usuario: <b id="nombreUsuario"></b> · Monedas: <b id="monedas"></b></p>
 
-<p>Usuario: <b id="nombreUsuario"></b> · Monedas: <b id="monedas"></b></p>
-<p><a href="tienda.html">Volver a la tienda</a> · <button id="cerrarSesion">Cerrar sesión</button></p>
+    <p id="mensaje"></p>
 
-<table border="1" cellpadding="5">
-    <thead>
-    <tr><th>Objeto</th><th>Cantidad</th><th>Devolver</th><th></th></tr>
-    </thead>
-    <tbody id="tablaInventario"></tbody>
-</table>
-
-<p id="mensaje"></p>
+    <table>
+        <thead>
+        <tr><th>Objeto</th><th>Cantidad</th><th>Devolver</th><th></th></tr>
+        </thead>
+        <tbody id="tablaInventario"></tbody>
+    </table>
+</main>
 </body>
 </html>
