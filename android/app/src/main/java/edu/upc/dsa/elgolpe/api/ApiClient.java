@@ -16,8 +16,10 @@ public class ApiClient {
 
     // Emulador: el servidor corre en el ordenador de desarrollo.
     private static final String URL_EMULADOR = "http://10.0.2.2:8080/dsaApp/elgolpe/";
-    // Produccion: la maquina de la asignatura (ajustar el puerto si el servidor no va al 8080).
-    private static final String URL_PRODUCCION = "http://dsa3.upc.edu:8080/dsaApp/elgolpe/";
+
+    // Produccion: la maquina de la asignatura, por el puerto 80 (proxy). Sin :8080.
+    private static final String URL_PRODUCCION = "http://dsa3.upc.edu/dsaApp/elgolpe/";
+
     // Poner a true para la demo contra el servidor de produccion.
     private static final boolean USAR_PRODUCCION = false;
 
