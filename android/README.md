@@ -8,7 +8,9 @@ App Android (Java) del joc El Golpe. Fa servir l'API REST del servidor d'aquest 
 - **Client Retrofit** (`api/ApiClient.java`, `api/ElGolpeApi.java`): una sola instància per a tota l'app, amb Gson i el log de les peticions al Logcat (filtre `okhttp`).
 - **Registre** (`RegisterActivity`): crida `POST /usuarios/registro`. Comprova abans d'enviar res que hi hagi tots els camps, que el correu sigui vàlid i que les dues contrasenyes coincideixin. Mostra els errors 400 i 409 del servidor. Si el compte es crea, la sessió queda iniciada.
 - **Login** (`LoginActivity`): crida `POST /usuarios/login` i mostra els errors 400 i 401. Guarda l'usuari (id, nom, email i monedes) a SharedPreferences amb `SessionManager`. Si en tornar a obrir l'app ja hi ha una sessió guardada, entra directament.
-- **Pantalla principal** (`MainActivity`): de moment mostra el nom i les monedes i té un botó per tancar la sessió. Aquí s'hi enllaçaran la botiga i l'inventari.
+- **Pantalla principal** (`MainActivity`): mostra el nom i les monedes, i té botons per anar a la botiga, a l'inventari i al perfil, i per tancar la sessió.
+- **Perfil** (`PerfilActivity`, issue #44): avatar, nom, correu i monedes de l'usuari. Les dades surten de `SessionManager`. L'avatar es carrega des d'una URL amb **Glide** (si no hi ha connexió, surt una icona d'error).
+- **Només en vertical**: totes les activitats tenen `android:screenOrientation="portrait"` al manifest.
 
 ## Com provar-ho
 
@@ -26,3 +28,4 @@ Per provar-la amb un **mòbil real**:
 - L'id de l'usuari que ha iniciat sessió s'agafa amb `new SessionManager(context).getUsuarioId()`.
 - Les rutes noves (botiga, compres, inventari...) s'afegeixen a `ElGolpeApi`. Les rutes van sense `/` inicial, per exemple `@GET("tienda/objetos")`.
 - Després d'una compra, actualitzeu les monedes amb `sessio.setMonedas(...)`.
+- Per mostrar una imatge des d'una URL: `Glide.with(this).load(url).into(imageView);` (Glide ja és a `app/build.gradle`).

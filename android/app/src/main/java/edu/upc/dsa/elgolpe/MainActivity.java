@@ -11,7 +11,7 @@ import edu.upc.dsa.elgolpe.botiga.BotigaActivity;
 import edu.upc.dsa.elgolpe.botiga.InventariActivity;
 
 /**
- * Pantalla després del login: mostra l'usuari i les monedes i porta a la botiga i a l'inventari.
+ * Pantalla després del login: mostra l'usuari i les monedes i porta a la botiga, a l'inventari i al perfil.
  */
 public class MainActivity extends AppCompatActivity {
 
@@ -33,6 +33,9 @@ public class MainActivity extends AppCompatActivity {
         Button btnInventari = findViewById(R.id.btnInventari);
         btnBotiga.setOnClickListener(v -> startActivity(new Intent(this, BotigaActivity.class)));
         btnInventari.setOnClickListener(v -> startActivity(new Intent(this, InventariActivity.class)));
+
+        Button btnPerfil = findViewById(R.id.btnPerfil);
+        btnPerfil.setOnClickListener(v -> startActivity(new Intent(this, PerfilActivity.class)));
 
         Button btnTancarSessio = findViewById(R.id.btnTancarSessio);
         btnTancarSessio.setOnClickListener(v -> {

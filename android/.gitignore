@@ -1,0 +1,9 @@
+# Fitxers que Android Studio genera a cada ordinador (no van a git)
+.gradle/
+.idea/
+local.properties
+build/
+app/build/
+*.iml
+captures/
+.cxx/

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pantalla de perfil (issue #44) -->
+    <string name="main_anar_perfil">El meu perfil</string>
+    <string name="perfil_titol">Perfil</string>
+    <string name="perfil_avatar">Avatar de l\'usuari</string>
+</resources>
