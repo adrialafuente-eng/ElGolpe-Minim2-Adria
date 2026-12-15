@@ -45,6 +45,10 @@ public class SessionManager {
         return prefs.getString(KEY_NOM, "");
     }
 
+    public String getEmail() {
+        return prefs.getString(KEY_EMAIL, "");
+    }
+
     public int getMonedas() {
         return prefs.getInt(KEY_MONEDES, 0);
     }

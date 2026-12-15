@@ -3,6 +3,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Totes les pantalles van només en vertical (screenOrientation="portrait") -->
     <!-- usesCleartextTraffic: el servidor de DSA va per http, no https -->
     <application
         android:allowBackup="true"
@@ -14,6 +15,7 @@
         <!-- Primera pantalla en obrir l'app -->
         <activity
             android:name=".SplashActivity"
+            android:screenOrientation="portrait"
             android:exported="true"
             android:theme="@style/Theme.ElGolpe.Splash">
             <intent-filter>
@@ -24,24 +26,35 @@
 
         <activity
             android:name=".LoginActivity"
+            android:screenOrientation="portrait"
             android:exported="false" />
 
         <activity
             android:name=".RegisterActivity"
+            android:screenOrientation="portrait"
             android:exported="false"
             android:parentActivityName=".LoginActivity" />
 
         <activity
             android:name=".MainActivity"
+            android:screenOrientation="portrait"
             android:exported="false" />
 
         <activity
             android:name=".botiga.BotigaActivity"
+            android:screenOrientation="portrait"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
 
         <activity
             android:name=".botiga.InventariActivity"
+            android:screenOrientation="portrait"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".PerfilActivity"
+            android:screenOrientation="portrait"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
 
