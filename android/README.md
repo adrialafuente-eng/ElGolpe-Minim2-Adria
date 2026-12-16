@@ -10,6 +10,8 @@ App Android (Java) del joc El Golpe. Fa servir l'API REST del servidor d'aquest 
 - **Login** (`LoginActivity`): crida `POST /usuarios/login` i mostra els errors 400 i 401. Guarda l'usuari (id, nom, email i monedes) a SharedPreferences amb `SessionManager`. Si en tornar a obrir l'app ja hi ha una sessió guardada, entra directament.
 - **Pantalla principal** (`MainActivity`): mostra el nom i les monedes, i té botons per anar a la botiga, a l'inventari i al perfil, i per tancar la sessió.
 - **Perfil** (`PerfilActivity`, issue #44): avatar, nom, correu i monedes de l'usuari. Les dades surten de `SessionManager`. L'avatar es carrega des d'una URL amb **Glide** (si no hi ha connexió, surt una icona d'error).
+- **Historial de partides** (al perfil, issue #51): crida `GET /usuarios/{id}/partidas` i mostra cada partida (museu, data, si s'ha aconseguit el robatori, temps i monedes guanyades), la més recent primer. Adaptador: `PartidaAdapter`.
+- **Eliminar el compte** (al perfil, issue #52): el botó «Eliminar compte» obre un diàleg que avisa que no es pot desfer i demana la contrasenya. Crida `POST /usuarios/{id}/eliminar`; si va bé, tanca la sessió i torna al login.
 - **Només en vertical**: totes les activitats tenen `android:screenOrientation="portrait"` al manifest.
 
 ## Com provar-ho

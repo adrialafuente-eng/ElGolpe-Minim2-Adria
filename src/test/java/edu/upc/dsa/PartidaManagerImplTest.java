@@ -9,6 +9,7 @@ import edu.upc.dsa.domain.repository.TiendaManager;
 import edu.upc.dsa.domain.repository.TiendaManagerImpl;
 import edu.upc.dsa.domain.repository.UsuarioManager;
 import edu.upc.dsa.domain.repository.UsuarioManagerImpl;
+import edu.upc.dsa.dto.HistorialPartidaTO;
 import edu.upc.dsa.dto.RankingTO;
 import edu.upc.dsa.exceptions.MuseoNoEncontrado;
 import edu.upc.dsa.exceptions.ObjetosNoDisponibles;
@@ -134,5 +135,31 @@ public class PartidaManagerImplTest {
         Assert.assertEquals(3, ranking.get(2).getPosicion());
 
         Assert.assertEquals(2, pm.getRanking(2).size());
+    }
+
+    @Test
+    public void testHistorial() throws Exception {
+        // sin partidas: lista vacia
+        Assert.assertTrue(pm.getHistorial(vera.getId()).isEmpty());
+
+        pm.registrarPartida(vera.getId(), 1, true, 184, sinObjetos);
+        pm.registrarPartida(vera.getId(), 2, false, 60, sinObjetos);
+        // las partidas de otro usuario no salen
+        Usuario nico = um.registrar("nico", "nico@mail.com", "abcd");
+        pm.registrarPartida(nico.getId(), 3, true, 90, sinObjetos);
+
+        List<HistorialPartidaTO> h = pm.getHistorial(vera.getId());
+        Assert.assertEquals(2, h.size());
+        // la mas reciente primero
+        Assert.assertEquals("EESAB", h.get(0).getMuseo());
+        Assert.assertFalse(h.get(0).isExito());
+        Assert.assertEquals(0, h.get(0).getMonedasGanadas());
+        Assert.assertEquals("BCBL", h.get(1).getMuseo());
+        Assert.assertTrue(h.get(1).isExito());
+        Assert.assertEquals(184, h.get(1).getTiempoSegundos());
+        Assert.assertEquals(150, h.get(1).getMonedasGanadas());
+        Assert.assertEquals(10, h.get(1).getFecha().length());
+
+        Assert.assertThrows(UsuarioNoEncontrado.class, () -> pm.getHistorial(99));
     }
 }

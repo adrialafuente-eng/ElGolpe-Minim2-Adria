@@ -4,6 +4,7 @@ import edu.upc.dsa.domain.models.EntradaInventario;
 import edu.upc.dsa.domain.models.Museo;
 import edu.upc.dsa.domain.models.Partida;
 import edu.upc.dsa.domain.models.Usuario;
+import edu.upc.dsa.dto.HistorialPartidaTO;
 import edu.upc.dsa.dto.RankingTO;
 import edu.upc.dsa.exceptions.MuseoNoEncontrado;
 import edu.upc.dsa.exceptions.ObjetosNoDisponibles;
@@ -17,6 +18,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -129,6 +131,30 @@ public class PartidaManagerImpl implements PartidaManager {
                 ranking.add(new RankingTO(ranking.size() + 1, nombre, f.museos.size(), f.tiempoTotal));
             }
             return ranking;
+        }
+    }
+
+    @Override
+    public List<HistorialPartidaTO> getHistorial(int usuarioId) throws UsuarioNoEncontrado {
+        logger.info("getHistorial usuario " + usuarioId);
+        try (Session session = FactorySession.abrir()) {
+            if (session.obtener(Usuario.class, usuarioId) == null) {
+                logger.error("no existe el usuario " + usuarioId);
+                throw new UsuarioNoEncontrado();
+            }
+            // nombres de los museos de una vez (son pocos), para no hacer una consulta por partida
+            Map<Integer, String> nombresMuseo = new HashMap<>();
+            for (Museo m : session.listar(Museo.class)) nombresMuseo.put(m.getId(), m.getNombre());
+
+            List<Partida> partidas = session.buscar(Partida.class,
+                    Collections.<String, Object>singletonMap("usuarioId", usuarioId));
+            // la mas reciente primero (el id crece con cada partida)
+            partidas.sort((a, b) -> Integer.compare(b.getId(), a.getId()));
+
+            List<HistorialPartidaTO> historial = new ArrayList<>();
+            for (Partida p : partidas) historial.add(new HistorialPartidaTO(p, nombresMuseo.get(p.getMuseoId())));
+            logger.info("getHistorial retorna " + historial.size() + " partidas");
+            return historial;
         }
     }
 

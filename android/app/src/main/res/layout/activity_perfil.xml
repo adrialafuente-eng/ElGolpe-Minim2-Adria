@@ -36,11 +36,33 @@
         android:layout_marginTop="16dp"
         android:textAppearance="?attr/textAppearanceSubtitle1" />
 
-    <!-- Espai buit: empeny el botó d'eliminar cap a baix de la pantalla -->
-    <View
-        android:layout_width="0dp"
+    <!-- Historial de partides (issue #51): ocupa l'espai que queda i fa scroll si n'hi ha moltes -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="@string/historial_titol"
+        android:textAppearance="?attr/textAppearanceHeadline6" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_marginTop="4dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvHistorial"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <TextView
+            android:id="@+id/tvHistorialMissatge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <ProgressBar
         android:id="@+id/progress"

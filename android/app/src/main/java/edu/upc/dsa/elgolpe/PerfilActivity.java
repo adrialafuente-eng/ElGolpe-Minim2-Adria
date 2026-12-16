@@ -15,6 +15,9 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.DividerItemDecoration;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.textfield.TextInputEditText;
@@ -22,14 +25,18 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import edu.upc.dsa.elgolpe.api.ApiClient;
 import edu.upc.dsa.elgolpe.models.EliminarCuentaRequest;
+import edu.upc.dsa.elgolpe.models.PartidaHistorial;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+
+import java.util.List;
 
 /**
  * Pantalla de perfil (issue #44): avatar, nom, correu i monedes de l'usuari que ha iniciat sessió.
  * Les dades surten de SessionManager (es guarden al fer login), així que no cal cridar l'API.
  * L'avatar es carrega des d'una URL amb Glide. Serveix de base per afegir-hi les insígnies o l'idioma.
+ * Sota les dades hi ha l'historial de partides (issue #51), que sí es demana a l'API.
  * Des d'aquí també es pot eliminar el compte (issue #52), confirmant-ho amb la contrasenya.
  */
 public class PerfilActivity extends AppCompatActivity {
@@ -40,6 +47,8 @@ public class PerfilActivity extends AppCompatActivity {
     private SessionManager sessio;
     private ProgressBar progress;
     private Button btnEliminar;
+    private PartidaAdapter adapter;
+    private TextView tvHistorialMissatge;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,6 +61,14 @@ public class PerfilActivity extends AppCompatActivity {
         progress = findViewById(R.id.progress);
         btnEliminar = findViewById(R.id.btnEliminar);
         btnEliminar.setOnClickListener(v -> demanarConfirmacio());
+
+        RecyclerView rvHistorial = findViewById(R.id.rvHistorial);
+        rvHistorial.setLayoutManager(new LinearLayoutManager(this));
+        rvHistorial.addItemDecoration(new DividerItemDecoration(this, DividerItemDecoration.VERTICAL));
+        adapter = new PartidaAdapter();
+        rvHistorial.setAdapter(adapter);
+        tvHistorialMissatge = findViewById(R.id.tvHistorialMissatge);
+        carregarHistorial();
 
         TextView tvNom = findViewById(R.id.tvNom);
         TextView tvEmail = findViewById(R.id.tvEmail);
@@ -70,6 +87,35 @@ public class PerfilActivity extends AppCompatActivity {
                 .error(android.R.drawable.ic_menu_report_image)
                 .circleCrop()
                 .into(ivAvatar);
+    }
+
+    /** Demana les partides de l'usuari a l'API i les mostra a la llista. */
+    private void carregarHistorial() {
+        progress.setVisibility(View.VISIBLE);
+        tvHistorialMissatge.setVisibility(View.GONE);
+        ApiClient.getApi().getHistorial(sessio.getUsuarioId()).enqueue(new Callback<List<PartidaHistorial>>() {
+            @Override
+            public void onResponse(@NonNull Call<List<PartidaHistorial>> call, @NonNull Response<List<PartidaHistorial>> response) {
+                progress.setVisibility(View.GONE);
+                if (response.code() == 200 && response.body() != null) {
+                    adapter.setPartides(response.body());
+                    if (response.body().isEmpty()) mostrarMissatgeHistorial(getString(R.string.historial_buit));
+                } else {
+                    mostrarMissatgeHistorial(getString(R.string.error_servidor, response.code()));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<List<PartidaHistorial>> call, @NonNull Throwable t) {
+                progress.setVisibility(View.GONE);
+                mostrarMissatgeHistorial(getString(R.string.error_connexio));
+            }
+        });
+    }
+
+    private void mostrarMissatgeHistorial(String missatge) {
+        tvHistorialMissatge.setText(missatge);
+        tvHistorialMissatge.setVisibility(View.VISIBLE);
     }
 
     /** Diàleg que avisa que no es pot desfer i demana la contrasenya. */
