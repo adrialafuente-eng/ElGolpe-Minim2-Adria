@@ -15,6 +15,8 @@ import edu.upc.dsa.dto.CompraRespuestaTO;
 import edu.upc.dsa.dto.CompraTO;
 import edu.upc.dsa.dto.DevolucionRespuestaTO;
 import edu.upc.dsa.dto.DevolucionTO;
+import edu.upc.dsa.dto.EliminarCuentaTO;
+import edu.upc.dsa.dto.HistorialPartidaTO;
 import edu.upc.dsa.dto.InventarioTO;
 import edu.upc.dsa.dto.LoginTO;
 import edu.upc.dsa.dto.ObjetoUsadoTO;
@@ -25,6 +27,7 @@ import edu.upc.dsa.dto.UsuarioTO;
 import edu.upc.dsa.exceptions.CredencialesIncorrectas;
 import edu.upc.dsa.exceptions.MonedasInsuficientes;
 import edu.upc.dsa.exceptions.MuseoNoEncontrado;
+import edu.upc.dsa.exceptions.NivelBloqueado;
 import edu.upc.dsa.exceptions.ObjetoNoEncontrado;
 import edu.upc.dsa.exceptions.ObjetosNoDisponibles;
 import edu.upc.dsa.exceptions.UsuarioNoEncontrado;
@@ -104,6 +107,30 @@ public class UsuariosService {
         }
     }
 
+    // POST y no DELETE: Grizzly rechaza (400) un DELETE con cuerpo, y la contraseña tiene que ir en el cuerpo, no en la URL
+    @POST
+    @Path("/{id}/eliminar")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @ApiOperation(value = "Eliminar la cuenta (con su inventario, compras y partidas)",
+            notes = "Hay que enviar la contraseña para confirmar")
+    @ApiResponses(value = {
+            @ApiResponse(code = 204, message = "Cuenta eliminada"),
+            @ApiResponse(code = 400, message = "Falta la contraseña"),
+            @ApiResponse(code = 401, message = "Contraseña incorrecta"),
+            @ApiResponse(code = 404, message = "No existe el usuario")
+    })
+    public Response eliminar(@PathParam("id") int id, EliminarCuentaTO e) {
+        if (e == null || vacio(e.getPassword())) return error400("Falta la contraseña");
+        try {
+            um.eliminar(id, e.getPassword());
+            return Response.status(204).build();
+        } catch (UsuarioNoEncontrado ex) {
+            return Response.status(404).build();
+        } catch (CredencialesIncorrectas ex) {
+            return Response.status(401).build();
+        }
+    }
+
     @POST
     @Path("/{id}/compras")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -178,14 +205,34 @@ public class UsuariosService {
         }
     }
 
+    @GET
+    @Path("/{id}/partidas")
+    @Produces(MediaType.APPLICATION_JSON)
+    @ApiOperation(value = "Historial de partidas de un usuario (la mas reciente primero)")
+    @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "Partidas del usuario (lista vacia si no ha jugado)", response = HistorialPartidaTO.class, responseContainer = "List"),
+            @ApiResponse(code = 404, message = "No existe el usuario")
+    })
+    public Response getHistorial(@PathParam("id") int id) {
+        try {
+            List<HistorialPartidaTO> historial = pm.getHistorial(id);
+            GenericEntity<List<HistorialPartidaTO>> entity = new GenericEntity<List<HistorialPartidaTO>>(historial) {};
+            return Response.status(200).entity(entity).build();
+        } catch (UsuarioNoEncontrado e) {
+            return Response.status(404).build();
+        }
+    }
+
     @POST
     @Path("/{id}/partidas")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    @ApiOperation(value = "Guardar el resultado de una partida")
+    @ApiOperation(value = "Guardar el resultado de una partida",
+            notes = "Los niveles se juegan en orden de dificultad: hay que haber ganado el museo del nivel anterior")
     @ApiResponses(value = {
             @ApiResponse(code = 201, message = "Partida guardada", response = PartidaRespuestaTO.class),
             @ApiResponse(code = 400, message = "Falta museoId o exito, o los datos no son validos"),
+            @ApiResponse(code = 403, message = "Nivel bloqueado: no ha ganado el museo del nivel anterior"),
             @ApiResponse(code = 404, message = "No existe el usuario o el museo"),
             @ApiResponse(code = 409, message = "El usuario no tiene los objetos usados")
     })
@@ -211,6 +258,8 @@ public class UsuariosService {
             return Response.status(404).build();
         } catch (ObjetosNoDisponibles e) {
             return Response.status(409).build();
+        } catch (NivelBloqueado e) {
+            return Response.status(403).build();
         }
     }
 

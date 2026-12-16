@@ -6,9 +6,11 @@ import edu.upc.dsa.elgolpe.models.CompraRequest;
 import edu.upc.dsa.elgolpe.models.CompraRespuesta;
 import edu.upc.dsa.elgolpe.models.DevolucionRequest;
 import edu.upc.dsa.elgolpe.models.DevolucionRespuesta;
+import edu.upc.dsa.elgolpe.models.EliminarCuentaRequest;
 import edu.upc.dsa.elgolpe.models.InventarioItem;
 import edu.upc.dsa.elgolpe.models.LoginRequest;
 import edu.upc.dsa.elgolpe.models.Objeto;
+import edu.upc.dsa.elgolpe.models.PartidaHistorial;
 import edu.upc.dsa.elgolpe.models.RegistroRequest;
 import edu.upc.dsa.elgolpe.models.Usuario;
 import retrofit2.Call;
@@ -31,6 +33,14 @@ public interface ElGolpeApi {
     /** 200 login correcte · 400 falta el nom o la contrasenya · 401 credencials incorrectes */
     @POST("usuarios/login")
     Call<Usuario> login(@Body LoginRequest body);
+
+    /** 204 compte eliminat · 400 falta la contrasenya · 401 contrasenya incorrecta · 404 no existeix l'usuari */
+    @POST("usuarios/{id}/eliminar")
+    Call<Void> eliminarCuenta(@Path("id") int usuarioId, @Body EliminarCuentaRequest body);
+
+    /** 200 partides de l'usuari, la més recent primer (llista buida si no n'ha jugat cap) · 404 no existeix l'usuari */
+    @GET("usuarios/{id}/partidas")
+    Call<List<PartidaHistorial>> getHistorial(@Path("id") int usuarioId);
 
     // ---------- Botiga ----------
 

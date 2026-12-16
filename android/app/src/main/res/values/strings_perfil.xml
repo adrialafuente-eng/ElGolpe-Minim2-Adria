@@ -4,4 +4,22 @@
     <string name="main_anar_perfil">El meu perfil</string>
     <string name="perfil_titol">Perfil</string>
     <string name="perfil_avatar">Avatar de l\'usuari</string>
+
+    <!-- Historial de partides (issue #51) -->
+    <string name="historial_titol">Historial de partides</string>
+    <string name="historial_buit">Encara no has jugat cap partida.</string>
+    <string name="historial_exit">✔ Robatori aconseguit</string>
+    <string name="historial_fracas">✘ T\'han atrapat</string>
+    <string name="historial_temps">%1$d:%2$02d</string>
+    <string name="historial_monedes">+%1$d monedes</string>
+    <string name="historial_museu">Museu %1$d</string>
+
+    <!-- Eliminar el compte (issue #52) -->
+    <string name="perfil_eliminar">Eliminar compte</string>
+    <string name="perfil_eliminar_titol">Eliminar el compte?</string>
+    <string name="perfil_eliminar_text">Es perdran les monedes, l\'inventari i les partides. No es pot desfer.\n\nEscriu la contrasenya per confirmar-ho.</string>
+    <string name="perfil_eliminar_confirmar">Eliminar</string>
+    <string name="perfil_eliminar_cancelar">Cancel·lar</string>
+    <string name="perfil_eliminar_fet">Compte eliminat</string>
+    <string name="error_401_contrasenya">Contrasenya incorrecta</string>
 </resources>
