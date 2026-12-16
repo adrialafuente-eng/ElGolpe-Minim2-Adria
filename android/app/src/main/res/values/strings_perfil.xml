@@ -4,4 +4,13 @@
     <string name="main_anar_perfil">El meu perfil</string>
     <string name="perfil_titol">Perfil</string>
     <string name="perfil_avatar">Avatar de l\'usuari</string>
+
+    <!-- Eliminar el compte (issue #52) -->
+    <string name="perfil_eliminar">Eliminar compte</string>
+    <string name="perfil_eliminar_titol">Eliminar el compte?</string>
+    <string name="perfil_eliminar_text">Es perdran les monedes, l\'inventari i les partides. No es pot desfer.\n\nEscriu la contrasenya per confirmar-ho.</string>
+    <string name="perfil_eliminar_confirmar">Eliminar</string>
+    <string name="perfil_eliminar_cancelar">Cancel·lar</string>
+    <string name="perfil_eliminar_fet">Compte eliminat</string>
+    <string name="error_401_contrasenya">Contrasenya incorrecta</string>
 </resources>

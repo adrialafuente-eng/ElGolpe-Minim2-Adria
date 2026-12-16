@@ -5,12 +5,15 @@ import edu.upc.dsa.domain.models.EntradaInventario;
 import edu.upc.dsa.domain.models.Partida;
 import edu.upc.dsa.domain.models.Usuario;
 import edu.upc.dsa.exceptions.CredencialesIncorrectas;
+import edu.upc.dsa.exceptions.UsuarioNoEncontrado;
 import edu.upc.dsa.exceptions.UsuarioYaExiste;
 import edu.upc.dsa.orm.FactorySession;
 import edu.upc.dsa.orm.ORMException;
 import edu.upc.dsa.orm.Session;
 import edu.upc.dsa.util.Cifrado;
 import org.apache.log4j.Logger;
+
+import java.util.HashMap;
 
 /**
  * Logica de usuarios. No escribe SQL: todo el acceso a la base de datos pasa por la capa ORM (paquete orm).
@@ -67,6 +70,38 @@ public class UsuarioManagerImpl implements UsuarioManager {
             Usuario u = session.obtener(Usuario.class, id);
             logger.info("getUsuario retorna " + u);
             return u;
+        }
+    }
+
+    @Override
+    public void eliminar(int id, String password) throws UsuarioNoEncontrado, CredencialesIncorrectas {
+        logger.info("eliminar usuario " + id);
+        try (Session session = FactorySession.abrir()) {
+            Usuario u = session.obtener(Usuario.class, id);
+            if (u == null) {
+                logger.error("no existe el usuario " + id);
+                throw new UsuarioNoEncontrado();
+            }
+            if (password == null || !u.getPassword().equals(Cifrado.hash(password))) {
+                logger.error("contraseña incorrecta al eliminar el usuario " + id);
+                throw new CredencialesIncorrectas();
+            }
+            // primero lo que depende del usuario (claves ajenas) y despues el usuario; todo o nada
+            HashMap<String, Object> suyo = new HashMap<>();
+            suyo.put("usuarioId", id);
+            session.iniciarTransaccion();
+            try {
+                for (EntradaInventario e : session.buscar(EntradaInventario.class, suyo)) session.borrar(e);
+                for (Compra c : session.buscar(Compra.class, suyo)) session.borrar(c);
+                for (Partida p : session.buscar(Partida.class, suyo)) session.borrar(p);
+                session.borrar(u);
+                session.confirmar();
+            } catch (ORMException e) {
+                session.deshacer();
+                logger.error("no se ha podido eliminar el usuario " + id + " (rollback)");
+                throw e;
+            }
+            logger.info("usuario eliminado: " + u.getNombre());
         }
     }
 

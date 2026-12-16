@@ -15,6 +15,7 @@ import edu.upc.dsa.dto.CompraRespuestaTO;
 import edu.upc.dsa.dto.CompraTO;
 import edu.upc.dsa.dto.DevolucionRespuestaTO;
 import edu.upc.dsa.dto.DevolucionTO;
+import edu.upc.dsa.dto.EliminarCuentaTO;
 import edu.upc.dsa.dto.InventarioTO;
 import edu.upc.dsa.dto.LoginTO;
 import edu.upc.dsa.dto.ObjetoUsadoTO;
@@ -100,6 +101,30 @@ public class UsuariosService {
             Usuario u = um.login(l.getNombre(), l.getPassword());
             return Response.status(200).entity(new UsuarioTO(u)).build();
         } catch (CredencialesIncorrectas e) {
+            return Response.status(401).build();
+        }
+    }
+
+    // POST y no DELETE: Grizzly rechaza (400) un DELETE con cuerpo, y la contraseña tiene que ir en el cuerpo, no en la URL
+    @POST
+    @Path("/{id}/eliminar")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @ApiOperation(value = "Eliminar la cuenta (con su inventario, compras y partidas)",
+            notes = "Hay que enviar la contraseña para confirmar")
+    @ApiResponses(value = {
+            @ApiResponse(code = 204, message = "Cuenta eliminada"),
+            @ApiResponse(code = 400, message = "Falta la contraseña"),
+            @ApiResponse(code = 401, message = "Contraseña incorrecta"),
+            @ApiResponse(code = 404, message = "No existe el usuario")
+    })
+    public Response eliminar(@PathParam("id") int id, EliminarCuentaTO e) {
+        if (e == null || vacio(e.getPassword())) return error400("Falta la contraseña");
+        try {
+            um.eliminar(id, e.getPassword());
+            return Response.status(204).build();
+        } catch (UsuarioNoEncontrado ex) {
+            return Response.status(404).build();
+        } catch (CredencialesIncorrectas ex) {
             return Response.status(401).build();
         }
     }

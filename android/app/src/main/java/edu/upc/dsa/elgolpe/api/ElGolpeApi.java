@@ -6,6 +6,7 @@ import edu.upc.dsa.elgolpe.models.CompraRequest;
 import edu.upc.dsa.elgolpe.models.CompraRespuesta;
 import edu.upc.dsa.elgolpe.models.DevolucionRequest;
 import edu.upc.dsa.elgolpe.models.DevolucionRespuesta;
+import edu.upc.dsa.elgolpe.models.EliminarCuentaRequest;
 import edu.upc.dsa.elgolpe.models.InventarioItem;
 import edu.upc.dsa.elgolpe.models.LoginRequest;
 import edu.upc.dsa.elgolpe.models.Objeto;
@@ -31,6 +32,10 @@ public interface ElGolpeApi {
     /** 200 login correcte · 400 falta el nom o la contrasenya · 401 credencials incorrectes */
     @POST("usuarios/login")
     Call<Usuario> login(@Body LoginRequest body);
+
+    /** 204 compte eliminat · 400 falta la contrasenya · 401 contrasenya incorrecta · 404 no existeix l'usuari */
+    @POST("usuarios/{id}/eliminar")
+    Call<Void> eliminarCuenta(@Path("id") int usuarioId, @Body EliminarCuentaRequest body);
 
     // ---------- Botiga ----------
 

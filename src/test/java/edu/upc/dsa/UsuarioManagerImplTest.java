@@ -1,15 +1,21 @@
 package edu.upc.dsa;
 
 import edu.upc.dsa.domain.models.Usuario;
+import edu.upc.dsa.domain.repository.PartidaManagerImpl;
+import edu.upc.dsa.domain.repository.TiendaManager;
+import edu.upc.dsa.domain.repository.TiendaManagerImpl;
 import edu.upc.dsa.domain.repository.UsuarioManager;
 import edu.upc.dsa.domain.repository.UsuarioManagerImpl;
 import edu.upc.dsa.exceptions.CredencialesIncorrectas;
+import edu.upc.dsa.exceptions.UsuarioNoEncontrado;
 import edu.upc.dsa.exceptions.UsuarioYaExiste;
 import edu.upc.dsa.util.Cifrado;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+
+import java.util.HashMap;
 
 public class UsuarioManagerImplTest {
     UsuarioManager um;
@@ -61,5 +67,35 @@ public class UsuarioManagerImplTest {
         Assert.assertEquals(Cifrado.hash("abcd"), leido.getPassword());
         // y con la contraseña normal se puede entrar
         Assert.assertEquals("nico", um.login("nico", "abcd").getNombre());
+    }
+
+    @Test
+    public void testEliminar() throws Exception {
+        // nico compra un objeto y juega una partida: al borrar la cuenta se tiene que ir todo
+        Usuario nico = um.registrar("nico", "nico@mail.com", "abcd");
+        TiendaManager tm = TiendaManagerImpl.getInstance();
+        tm.comprar(nico.getId(), 1, 1);
+        PartidaManagerImpl.getInstance().registrarPartida(nico.getId(), 1, true, 60, new HashMap<>());
+
+        um.eliminar(nico.getId(), "abcd");
+
+        Assert.assertNull(um.getUsuario(nico.getId()));
+        Assert.assertEquals(1, um.numUsuarios());
+        Assert.assertThrows(UsuarioNoEncontrado.class, () -> tm.getInventario(nico.getId()));
+        Assert.assertThrows(CredencialesIncorrectas.class, () -> um.login("nico", "abcd"));
+        // vera no se toca
+        Assert.assertEquals("vera", um.login("vera", "1234").getNombre());
+        // y el nombre vuelve a estar libre
+        Assert.assertNotNull(um.registrar("nico", "nico@mail.com", "nueva"));
+    }
+
+    @Test
+    public void testEliminarErrores() throws Exception {
+        Usuario vera = um.login("vera", "1234");
+        Assert.assertThrows(CredencialesIncorrectas.class, () -> um.eliminar(vera.getId(), "mala"));
+        Assert.assertThrows(CredencialesIncorrectas.class, () -> um.eliminar(vera.getId(), null));
+        Assert.assertThrows(UsuarioNoEncontrado.class, () -> um.eliminar(99, "1234"));
+        // con la contraseña mal no se borra nada
+        Assert.assertEquals(1, um.numUsuarios());
     }
 }
