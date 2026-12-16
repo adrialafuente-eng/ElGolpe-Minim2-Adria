@@ -2,6 +2,7 @@ package edu.upc.dsa.util;
 
 import org.apache.log4j.Logger;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -12,7 +13,7 @@ import java.util.Properties;
 
 /**
  * Da conexiones a MariaDB con los datos de conf/db.properties.
- * Si hay un db.properties en el classpath (src/test/resources), se usa ese: asi los tests van a elgolpe_test.
+ * En los tests, src/test/resources/db.properties cambia la url a elgolpe_test (usuario y password salen de conf/db.properties).
  */
 public class Conexion {
     final static Logger logger = Logger.getLogger(Conexion.class);
@@ -39,14 +40,32 @@ public class Conexion {
         }
     }
 
+    /**
+     * Primero lee conf/db.properties (usuario y password de cada uno, no va a git).
+     * Despues, si hay un db.properties en el classpath (tests), sus valores pisan a los anteriores:
+     * asi los tests solo cambian la url a elgolpe_test y usan el usuario y password de conf/db.properties.
+     */
     private static Properties cargarPropiedades() throws SQLException {
         Properties p = new Properties();
-        InputStream in = Conexion.class.getClassLoader().getResourceAsStream("db.properties");
+        boolean leido = false;
         try {
-            if (in == null) in = new FileInputStream(FICHERO);
-            p.load(in);
-            in.close();
+            File conf = new File(FICHERO);
+            if (conf.exists()) {
+                try (InputStream in = new FileInputStream(conf)) {
+                    p.load(in);
+                }
+                leido = true;
+            }
+            try (InputStream in = Conexion.class.getClassLoader().getResourceAsStream("db.properties")) {
+                if (in != null) {
+                    p.load(in);
+                    leido = true;
+                }
+            }
         } catch (IOException e) {
+            throw new SQLException("no se puede leer " + FICHERO + ": " + e.getMessage());
+        }
+        if (!leido) {
             throw new SQLException("no se puede leer " + FICHERO + " (copia conf/db.properties.example a conf/db.properties)");
         }
         return p;
