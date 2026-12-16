@@ -9,6 +9,7 @@ import edu.upc.dsa.exceptions.UsuarioYaExiste;
 import edu.upc.dsa.orm.FactorySession;
 import edu.upc.dsa.orm.ORMException;
 import edu.upc.dsa.orm.Session;
+import edu.upc.dsa.util.Cifrado;
 import org.apache.log4j.Logger;
 
 /**
@@ -37,7 +38,8 @@ public class UsuarioManagerImpl implements UsuarioManager {
                 throw new UsuarioYaExiste();
             }
             // id 0 = nuevo: la BD le pone el id y el ORM se lo copia al objeto
-            Usuario u = session.guardar(new Usuario(0, nombre, email, password, MONEDAS_INICIALES));
+            // la contraseña se guarda cifrada (hash SHA-256), nunca en texto plano
+            Usuario u = session.guardar(new Usuario(0, nombre, email, Cifrado.hash(password), MONEDAS_INICIALES));
             logger.info("usuario registrado: " + u);
             return u;
         }
@@ -48,7 +50,8 @@ public class UsuarioManagerImpl implements UsuarioManager {
         logger.info("login de " + nombre);
         try (Session session = FactorySession.abrir()) {
             Usuario u = session.buscarUno(Usuario.class, "nombre", nombre);
-            if (u == null || !u.getPassword().equals(password)) {
+            // en la BD esta el hash: se cifra la contraseña recibida y se comparan los hashes
+            if (u == null || !u.getPassword().equals(Cifrado.hash(password))) {
                 logger.error("login incorrecto de " + nombre);
                 throw new CredencialesIncorrectas();
             }

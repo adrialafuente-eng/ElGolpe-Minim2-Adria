@@ -64,7 +64,6 @@ public class Usuario {
                 "id=" + id +
                 ", nombre='" + nombre + "'" +
                 ", email='" + email + "'" +
-                ", password='" + password + "'" +
                 ", monedas=" + monedas +
                 "}";
     }

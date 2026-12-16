@@ -5,6 +5,7 @@ import edu.upc.dsa.domain.repository.UsuarioManager;
 import edu.upc.dsa.domain.repository.UsuarioManagerImpl;
 import edu.upc.dsa.exceptions.CredencialesIncorrectas;
 import edu.upc.dsa.exceptions.UsuarioYaExiste;
+import edu.upc.dsa.util.Cifrado;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
@@ -49,5 +50,16 @@ public class UsuarioManagerImplTest {
         Assert.assertEquals("nico", leido.getNombre());
         Assert.assertEquals("nico@mail.com", leido.getEmail());
         Assert.assertEquals(100, leido.getMonedas());
+    }
+
+    @Test
+    public void testPasswordCifrada() throws Exception {
+        // en la BD no esta la contraseña, sino su hash SHA-256 (64 caracteres)
+        Usuario leido = um.getUsuario(um.registrar("nico", "nico@mail.com", "abcd").getId());
+        Assert.assertNotEquals("abcd", leido.getPassword());
+        Assert.assertEquals(64, leido.getPassword().length());
+        Assert.assertEquals(Cifrado.hash("abcd"), leido.getPassword());
+        // y con la contraseña normal se puede entrar
+        Assert.assertEquals("nico", um.login("nico", "abcd").getNombre());
     }
 }
