@@ -6,6 +6,10 @@ Vera, una ladrona de guante blanco, entra de noche en museos para robar obras de
 Cada museo tiene un mapa con guardias que patrullan y cámaras de vigilancia. Con las monedas que gana se compran
 objetos en la tienda (ganzúa, bomba de humo, zapatillas silenciosas) que ayudan en las partidas.
 
+**Los niveles se juegan en orden**, según la dificultad del museo: BCBL (1) → EESAB (2) → EETAC (3).
+Hasta que no se gana un museo no se puede jugar el siguiente. Los niveles ya pasados se pueden repetir.
+El servidor lo comprueba: guardar una partida de un nivel bloqueado devuelve **403**.
+
 ## Qué hay en el repositorio
 
 | Parte | Carpeta | Tecnología |
@@ -86,7 +90,7 @@ Todas las rutas cuelgan de `/dsaApp/elgolpe`. En Swagger se pueden probar todas.
 | GET | `/usuarios/{id}/inventario` | Objetos que tiene el usuario | 200 · 404 |
 | GET | `/museos` | Lista de museos | 200 |
 | GET | `/museos/{id}` | Detalle de un museo: mapa y vigilantes | 200 · 404 |
-| POST | `/usuarios/{id}/partidas` | Guardar el resultado de una partida (suma la recompensa si se gana) | 201 · 400 · 404 · 409 |
+| POST | `/usuarios/{id}/partidas` | Guardar el resultado de una partida (suma la recompensa si se gana) | 201 · 400 · 403 nivel bloqueado · 404 · 409 |
 | GET | `/usuarios/{id}/partidas` | Historial de partidas, la más reciente primero | 200 · 404 |
 | GET | `/ranking?limite=10` | Ránking por museos completados y tiempo | 200 · 400 |
 
@@ -142,11 +146,11 @@ La usan `UsuarioManagerImpl`, `MuseoManagerImpl` y `PartidaManagerImpl`. `Tienda
 - **Usuarios**: registro, login, contraseñas cifradas y eliminar la cuenta (web y Android; eliminar, solo en Android).
 - **Tienda**: catálogo, compra, inventario y devolución de objetos (web y Android).
 - **Museos**: lista y detalle con mapa en la web.
-- **Partidas**: guardar el resultado, recompensa en monedas e historial en el perfil de Android.
+- **Partidas**: guardar el resultado, recompensa en monedas, niveles en orden (el servidor no deja guardar un nivel bloqueado) e historial en el perfil de Android.
 - **Ránking**: disponible en la API.
 - **Android**: splash, sesión guardada, barra de progreso en las peticiones, perfil con avatar (Glide), historial de partidas y eliminar cuenta.
 - **Web**: estilo común, formularios validados y páginas protegidas sin login.
-- **Tests**: 46 tests JUnit (managers, ORM, validación y cifrado) contra `elgolpe_test`.
+- **Tests**: 48 tests JUnit (managers, ORM, validación y cifrado) contra `elgolpe_test`.
 
 ### Pendiente
 - Juego en Unity: primera versión jugable (#41).

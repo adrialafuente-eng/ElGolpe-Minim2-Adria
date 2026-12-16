@@ -7,6 +7,7 @@ import edu.upc.dsa.domain.models.Usuario;
 import edu.upc.dsa.dto.HistorialPartidaTO;
 import edu.upc.dsa.dto.RankingTO;
 import edu.upc.dsa.exceptions.MuseoNoEncontrado;
+import edu.upc.dsa.exceptions.NivelBloqueado;
 import edu.upc.dsa.exceptions.ObjetosNoDisponibles;
 import edu.upc.dsa.exceptions.UsuarioNoEncontrado;
 import edu.upc.dsa.orm.FactorySession;
@@ -39,7 +40,7 @@ public class PartidaManagerImpl implements PartidaManager {
 
     @Override
     public Partida registrarPartida(int usuarioId, int museoId, boolean exito, int tiempoSegundos, Map<Integer, Integer> objetosUsados)
-            throws UsuarioNoEncontrado, MuseoNoEncontrado, ObjetosNoDisponibles {
+            throws UsuarioNoEncontrado, MuseoNoEncontrado, ObjetosNoDisponibles, NivelBloqueado {
         logger.info("registrarPartida usuario " + usuarioId + ", museo " + museoId + ", exito " + exito
                 + ", tiempo " + tiempoSegundos + ", objetos " + objetosUsados);
         if (tiempoSegundos < 0) {
@@ -58,6 +59,12 @@ public class PartidaManagerImpl implements PartidaManager {
             if (m == null) {
                 logger.error("no existe el museo " + museoId);
                 throw new MuseoNoEncontrado();
+            }
+            Museo anterior = nivelAnterior(session, m);
+            if (anterior != null && !haGanado(session, usuarioId, anterior.getId())) {
+                logger.error("nivel bloqueado: el usuario " + usuarioId + " no ha ganado " + anterior.getNombre()
+                        + ", no puede jugar " + m.getNombre());
+                throw new NivelBloqueado();
             }
             List<EntradaInventario> inventario = session.buscar(EntradaInventario.class,
                     Collections.<String, Object>singletonMap("usuarioId", usuarioId));
@@ -132,6 +139,31 @@ public class PartidaManagerImpl implements PartidaManager {
             }
             return ranking;
         }
+    }
+
+    /**
+     * El museo justo anterior en dificultad (el de dificultad mas alta por debajo de la de m).
+     * null si m es el primer nivel. A igual dificultad, el de id menor va antes.
+     */
+    private Museo nivelAnterior(Session session, Museo m) {
+        Museo anterior = null;
+        for (Museo otro : session.listar(Museo.class)) {
+            if (antes(otro, m) && (anterior == null || antes(anterior, otro))) anterior = otro;
+        }
+        return anterior;
+    }
+
+    private boolean antes(Museo a, Museo b) {
+        if (a.getDificultad() != b.getDificultad()) return a.getDificultad() < b.getDificultad();
+        return a.getId() < b.getId();
+    }
+
+    private boolean haGanado(Session session, int usuarioId, int museoId) {
+        Map<String, Object> filtros = new HashMap<>();
+        filtros.put("usuarioId", usuarioId);
+        filtros.put("museoId", museoId);
+        filtros.put("exito", true);
+        return !session.buscar(Partida.class, filtros).isEmpty();
     }
 
     @Override

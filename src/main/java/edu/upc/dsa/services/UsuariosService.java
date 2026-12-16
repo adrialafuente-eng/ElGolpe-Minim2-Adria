@@ -27,6 +27,7 @@ import edu.upc.dsa.dto.UsuarioTO;
 import edu.upc.dsa.exceptions.CredencialesIncorrectas;
 import edu.upc.dsa.exceptions.MonedasInsuficientes;
 import edu.upc.dsa.exceptions.MuseoNoEncontrado;
+import edu.upc.dsa.exceptions.NivelBloqueado;
 import edu.upc.dsa.exceptions.ObjetoNoEncontrado;
 import edu.upc.dsa.exceptions.ObjetosNoDisponibles;
 import edu.upc.dsa.exceptions.UsuarioNoEncontrado;
@@ -226,10 +227,12 @@ public class UsuariosService {
     @Path("/{id}/partidas")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    @ApiOperation(value = "Guardar el resultado de una partida")
+    @ApiOperation(value = "Guardar el resultado de una partida",
+            notes = "Los niveles se juegan en orden de dificultad: hay que haber ganado el museo del nivel anterior")
     @ApiResponses(value = {
             @ApiResponse(code = 201, message = "Partida guardada", response = PartidaRespuestaTO.class),
             @ApiResponse(code = 400, message = "Falta museoId o exito, o los datos no son validos"),
+            @ApiResponse(code = 403, message = "Nivel bloqueado: no ha ganado el museo del nivel anterior"),
             @ApiResponse(code = 404, message = "No existe el usuario o el museo"),
             @ApiResponse(code = 409, message = "El usuario no tiene los objetos usados")
     })
@@ -255,6 +258,8 @@ public class UsuariosService {
             return Response.status(404).build();
         } catch (ObjetosNoDisponibles e) {
             return Response.status(409).build();
+        } catch (NivelBloqueado e) {
+            return Response.status(403).build();
         }
     }
 

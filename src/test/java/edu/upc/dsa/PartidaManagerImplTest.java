@@ -12,6 +12,7 @@ import edu.upc.dsa.domain.repository.UsuarioManagerImpl;
 import edu.upc.dsa.dto.HistorialPartidaTO;
 import edu.upc.dsa.dto.RankingTO;
 import edu.upc.dsa.exceptions.MuseoNoEncontrado;
+import edu.upc.dsa.exceptions.NivelBloqueado;
 import edu.upc.dsa.exceptions.ObjetosNoDisponibles;
 import edu.upc.dsa.exceptions.UsuarioNoEncontrado;
 import org.junit.After;
@@ -56,7 +57,7 @@ public class PartidaManagerImplTest {
 
     @Test
     public void testPartidaFallida() throws Exception {
-        Partida p = pm.registrarPartida(vera.getId(), 2, false, 60, sinObjetos);
+        Partida p = pm.registrarPartida(vera.getId(), 1, false, 60, sinObjetos);
         Assert.assertEquals(0, p.getMonedasGanadas());
         Assert.assertEquals(100, um.getUsuario(vera.getId()).getMonedas());
         Assert.assertEquals(1, pm.numPartidas());
@@ -146,7 +147,7 @@ public class PartidaManagerImplTest {
         pm.registrarPartida(vera.getId(), 2, false, 60, sinObjetos);
         // las partidas de otro usuario no salen
         Usuario nico = um.registrar("nico", "nico@mail.com", "abcd");
-        pm.registrarPartida(nico.getId(), 3, true, 90, sinObjetos);
+        pm.registrarPartida(nico.getId(), 1, true, 90, sinObjetos);
 
         List<HistorialPartidaTO> h = pm.getHistorial(vera.getId());
         Assert.assertEquals(2, h.size());
@@ -161,5 +162,38 @@ public class PartidaManagerImplTest {
         Assert.assertEquals(10, h.get(1).getFecha().length());
 
         Assert.assertThrows(UsuarioNoEncontrado.class, () -> pm.getHistorial(99));
+    }
+
+    @Test
+    public void testNivelesEnOrden() throws Exception {
+        // sin pasar el nivel 1 (BCBL) no se puede jugar el 2 (EESAB) ni el 3 (EETAC), ni siquiera para perder
+        Assert.assertThrows(NivelBloqueado.class, () -> pm.registrarPartida(vera.getId(), 2, true, 60, sinObjetos));
+        Assert.assertThrows(NivelBloqueado.class, () -> pm.registrarPartida(vera.getId(), 3, false, 60, sinObjetos));
+        Assert.assertEquals(0, pm.numPartidas());
+        Assert.assertEquals(100, um.getUsuario(vera.getId()).getMonedas());
+
+        // perder el nivel 1 no desbloquea el 2
+        pm.registrarPartida(vera.getId(), 1, false, 30, sinObjetos);
+        Assert.assertThrows(NivelBloqueado.class, () -> pm.registrarPartida(vera.getId(), 2, true, 60, sinObjetos));
+
+        // ganarlo si
+        pm.registrarPartida(vera.getId(), 1, true, 30, sinObjetos);
+        pm.registrarPartida(vera.getId(), 2, false, 60, sinObjetos);
+        // pero el 3 sigue bloqueado mientras no gane el 2
+        Assert.assertThrows(NivelBloqueado.class, () -> pm.registrarPartida(vera.getId(), 3, true, 60, sinObjetos));
+        pm.registrarPartida(vera.getId(), 2, true, 60, sinObjetos);
+        pm.registrarPartida(vera.getId(), 3, true, 60, sinObjetos);
+
+        // un nivel ya pasado se puede repetir
+        pm.registrarPartida(vera.getId(), 1, true, 25, sinObjetos);
+        Assert.assertEquals(6, pm.numPartidas());
+    }
+
+    @Test
+    public void testNivelBloqueadoPorUsuario() throws Exception {
+        // que vera haya pasado el nivel 1 no desbloquea el 2 a nico
+        pm.registrarPartida(vera.getId(), 1, true, 30, sinObjetos);
+        Usuario nico = um.registrar("nico", "nico@mail.com", "abcd");
+        Assert.assertThrows(NivelBloqueado.class, () -> pm.registrarPartida(nico.getId(), 2, true, 60, sinObjetos));
     }
 }
