@@ -7,6 +7,7 @@ import edu.upc.dsa.elgolpe.models.CompraRespuesta;
 import edu.upc.dsa.elgolpe.models.DevolucionRequest;
 import edu.upc.dsa.elgolpe.models.DevolucionRespuesta;
 import edu.upc.dsa.elgolpe.models.EliminarCuentaRequest;
+import edu.upc.dsa.elgolpe.models.Faq;
 import edu.upc.dsa.elgolpe.models.InventarioItem;
 import edu.upc.dsa.elgolpe.models.LoginRequest;
 import edu.upc.dsa.elgolpe.models.Objeto;
@@ -63,4 +64,10 @@ public interface ElGolpeApi {
      */
     @POST("usuarios/{id}/devoluciones")
     Call<DevolucionRespuesta> retornar(@Path("id") int usuarioId, @Body DevolucionRequest body);
+
+    // ---------- Minim 2 ----------
+
+    /** 200 llista de preguntes freqüents */
+    @GET("faqs")
+    Call<List<Faq>> getFaqs();
 }

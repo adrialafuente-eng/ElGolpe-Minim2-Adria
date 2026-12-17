@@ -39,6 +39,14 @@
         android:layout_marginTop="8dp"
         android:text="@string/main_anar_perfil" />
 
+    <!-- Minim 2: preguntes freqüents -->
+    <Button
+        android:id="@+id/btnFaqs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/main_anar_faqs" />
+
     <View
         android:layout_width="match_parent"
         android:layout_height="0dp"

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Minim 2: preguntes freqüents (FAQs) -->
+    <string name="main_anar_faqs">Preguntes freqüents</string>
+    <string name="faqs_titol">Preguntes freqüents</string>
+    <string name="faqs_buit">No hi ha cap pregunta</string>
+</resources>

@@ -58,5 +58,12 @@
             android:exported="false"
             android:parentActivityName=".MainActivity" />
 
+        <!-- Minim 2: preguntes freqüents (s'obre des del menú principal) -->
+        <activity
+            android:name=".FaqsActivity"
+            android:screenOrientation="portrait"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
     </application>
 </manifest>
